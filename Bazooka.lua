@@ -8,7 +8,7 @@ License: Public Domain
 
 local AppName, Bazooka = ...
 local OptionsAppName = AppName .. "_Options"
-local VERSION = AppName .. "-@project-version@"
+local VERSION = AppName .. "-v3.6.0"
 
 local LDB = LibStub:GetLibrary("LibDataBroker-1.1")
 local LSM = LibStub:GetLibrary("LibSharedMedia-3.0", true)
@@ -1214,11 +1214,12 @@ end
 
 function Bar:applyBGSettings()
   if not self.db.bgEnabled then
-    self.frame:SetBackdrop(nil)
-    return
-  end
-  self.bg = self.bg or { insets = {} }
-  local bg = self.bg
+  self.frame:SetBackdrop(nil)
+  self.bg = nil
+  self.bgt = nil
+  return
+end
+  local bg = { insets = {} }
   if LSM then
     bg.bgFile = LSM:Fetch(self.db.bgTextureType, self.db.bgTexture, true)
     if not bg.bgFile then
@@ -1253,7 +1254,22 @@ function Bar:applyBGSettings()
   bg.insets.right = inset
   bg.insets.top = inset
   bg.insets.bottom = inset
+  local oldBG = self.bg
+
+if not oldBG
+  or oldBG.bgFile ~= bg.bgFile
+  or oldBG.edgeFile ~= bg.edgeFile
+  or oldBG.tile ~= bg.tile
+  or oldBG.tileSize ~= bg.tileSize
+  or oldBG.edgeSize ~= bg.edgeSize
+  or oldBG.insets.left ~= bg.insets.left
+  or oldBG.insets.right ~= bg.insets.right
+  or oldBG.insets.top ~= bg.insets.top
+  or oldBG.insets.bottom ~= bg.insets.bottom
+then
   self.frame:SetBackdrop(bg)
+  self.bg = bg
+end
   self.frame:SetBackdropColor(self.db.bgColor.r, self.db.bgColor.g, self.db.bgColor.b, self.db.bgColor.a)
   self.frame:SetBackdropBorderColor(self.db.bgBorderColor.r, self.db.bgBorderColor.g, self.db.bgBorderColor.b, self.db.bgBorderColor.a)
   if self.db.bgGradient and self.db.bgGradient ~= "" and self.db.bgGradientColor then
